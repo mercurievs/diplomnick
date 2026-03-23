@@ -1,0 +1,53 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run Backend Django",
+			"type": "shell",
+			"command": "cd backend; \"C:/Users/user/OneDrive/Рабочий стол/Diplomnye/Sanjar/.venv/Scripts/python.exe\" manage.py runserver 8000",
+			"isBackground": true
+		},
+		{
+			"label": "Run Frontend Next",
+			"type": "shell",
+			"command": "npm run dev",
+			"isBackground": true
+		},
+		{
+			"label": "Run Backend Django",
+			"type": "shell",
+			"command": "cd backend; & \"C:/Users/user/OneDrive/Рабочий стол/Diplomnye/Sanjar/.venv/Scripts/python.exe\" manage.py runserver 8000",
+			"isBackground": true
+		},
+		{
+			"label": "Run Backend Django Fixed",
+			"type": "shell",
+			"command": "cd backend; & \"C:/Users/user/OneDrive/Рабочий стол/Diplomnye/Sanjar/.venv/Scripts/python.exe\" manage.py runserver 8000",
+			"isBackground": true
+		},
+		{
+			"label": "Run Backend Django PS",
+			"type": "shell",
+			"command": "cd backend; & 'C:/Users/user/OneDrive/Рабочий стол/Diplomnye/Sanjar/.venv/Scripts/python.exe' manage.py runserver 8000",
+			"isBackground": true
+		},
+		{
+			"label": "Init Git Repo",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"init"
+			],
+			"isBackground": false
+		},
+		{
+			"label": "Git Commit And Push",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"add",
+				"-A"
+			]
+		}
+	]
+}

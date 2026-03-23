@@ -1,0 +1,8 @@
+Django>=5.0,<6.0
+djangorestframework
+django-cors-headers
+djangorestframework-simplejwt
+django-filter
+Pillow
+psycopg2-binary
+python-dotenv
