@@ -1,90 +1,81 @@
-# Запуск проекта на ноутбуке
+# RUN_ON_NEW_LAPTOP
 
-Эта инструкция для проекта **Naryn Eats** (Next.js + Django).
+Рабочая инструкция для запуска проекта Naryn Eats на другом ноутбуке.
 
-## 1. Что нужно установить заранее
+Стек:
+
+- Frontend: Next.js
+- Backend: Django
+
+## 1. Что установить
 
 - Git
 - Node.js LTS (рекомендуется 20+)
 - Python 3.12+
-- (Опционально) PostgreSQL, если хотите запускать backend не на SQLite
 
-Проверьте версии:
+Проверка:
 
-```bash
+```powershell
 node -v
 npm -v
 python --version
 ```
 
-## 2. Перенос проекта
+## 2. Получить проект
 
-Можно передать проект двумя способами:
+Вариант через Git:
 
-1. Через Git (рекомендуется):
-
-```bash
-git clone <URL_ВАШЕГО_РЕПО>
-cd Sanjar
+```powershell
+git clone https://github.com/mercurievs/diplomnick.git
+cd diplomnick
 ```
 
-1. Через архив: распакуйте папку проекта и откройте ее в VS Code.
+Если проект передан архивом, просто распакуйте и откройте папку проекта в VS Code.
 
-## 3. Настройка Frontend (Next.js)
+## 3. Настроить Frontend
 
-Из корня проекта:
+В корне проекта:
 
-```bash
+```powershell
 npm install
+Copy-Item .env.local.example .env.local
 ```
 
-Создайте файл окружения:
-
-- скопируйте `.env.local.example` в `.env.local`
-
-Содержимое `.env.local`:
+Проверьте, что в `.env.local` есть:
 
 ```env
 NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
 ```
 
-## 4. Настройка Backend (Django)
-
-Перейдите в папку backend:
-
-```bash
-cd backend
-```
-
-Создайте и активируйте виртуальное окружение:
-
-### Windows (PowerShell)
+## 4. Настроить Backend (рекомендуемый локальный режим: SQLite)
 
 ```powershell
-python -m venv .venv
+cd backend
+py -3 -m venv .venv
+```
+
+Активируйте окружение:
+
+```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-### macOS/Linux
+Если PowerShell блокирует активацию:
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\.venv\Scripts\Activate.ps1
 ```
 
-Установите зависимости:
+Установите зависимости и создайте `.env`:
 
-```bash
+```powershell
+python -m pip install --upgrade pip
 pip install -r requirements.txt
+Copy-Item .env.example .env
 ```
 
-Создайте backend env:
-
-- скопируйте `.env.example` в `.env`
-
-### Быстрый и надежный локальный запуск (рекомендуется)
-
-В файле `.env` добавьте:
+Откройте файл `.env` и убедитесь, что указано:
 
 ```env
 USE_SQLITE=True
@@ -94,89 +85,95 @@ DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
 
 Примените миграции:
 
-```bash
+```powershell
 python manage.py migrate
 ```
 
-(Опционально) создать администратора:
+Опционально создать администратора:
 
-```bash
+```powershell
 python manage.py createsuperuser
 ```
 
 ## 5. Запуск проекта
 
-Откройте **два терминала**.
+Нужно 2 терминала.
 
-### Терминал 1: backend
+Терминал 1 (backend):
 
-```bash
+```powershell
 cd backend
-# если окружение не активно, активируйте его
+.\.venv\Scripts\Activate.ps1
 python manage.py runserver 8000
 ```
 
-### Терминал 2: frontend
+Терминал 2 (frontend, из корня проекта):
 
-```bash
-# из корня проекта
+```powershell
 npm run dev
 ```
 
-## 6. Проверка
+## 6. Проверка, что все поднялось
 
 - Frontend: <http://localhost:3000>
 - Backend API: <http://localhost:8000/api/restaurants/>
 - Django admin: <http://localhost:8000/admin/>
 
-Если `api/restaurants` открывается и возвращает JSON, backend работает корректно.
+Быстрая проверка API в PowerShell:
 
-## 7. Частые проблемы и решения
-
-### 1) Frontend пишет, что не удалось загрузить данные
-
-Проверьте:
-
-- backend действительно запущен на `8000`
-- в `.env.local` стоит `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000`
-- после изменения `.env.local` перезапустите `npm run dev`
-
-### 2) Ошибка подключения к PostgreSQL
-
-Для локальной разработки используйте SQLite:
-
-```env
-USE_SQLITE=True
+```powershell
+Invoke-WebRequest http://localhost:8000/api/restaurants/ | Select-Object StatusCode
 ```
 
-### 3) Ошибки установки Python-пакетов
+Ожидается `StatusCode: 200`.
 
-Убедитесь, что активировано виртуальное окружение перед `pip install`.
+## 7. Частые проблемы
 
-## 8. Команды быстрой проверки
+1. На фронте ошибка загрузки данных
 
-### Frontend
+- Проверьте, что backend запущен на порту 8000.
+- Проверьте `.env.local` (должен быть `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000`).
+- После изменений `.env.local` перезапустите `npm run dev`.
 
-```bash
+1. Ошибка PostgreSQL
+
+- Для локального запуска используйте SQLite (`USE_SQLITE=True`).
+
+1. `pip` ставит пакеты не в то окружение
+
+- Всегда активируйте `.venv` перед `pip install`.
+
+## 8. Дополнительная проверка качества
+
+Frontend:
+
+```powershell
 npm run lint
 npm run build
 ```
 
-### Backend
+Backend:
 
-```bash
+```powershell
 cd backend
+.\.venv\Scripts\Activate.ps1
 python manage.py check
 ```
 
----
+## 9. Если нужен PostgreSQL вместо SQLite
 
-Если запускаете backend через PostgreSQL, заполните все переменные в `.env`:
+В `backend/.env` заполните:
 
-- `POSTGRES_DB`
-- `POSTGRES_USER`
-- `POSTGRES_PASSWORD`
-- `POSTGRES_HOST`
-- `POSTGRES_PORT`
-- `DJANGO_SECRET_KEY`
-- `DJANGO_DEBUG`
+- POSTGRES_DB
+- POSTGRES_USER
+- POSTGRES_PASSWORD
+- POSTGRES_HOST
+- POSTGRES_PORT
+- DJANGO_SECRET_KEY
+- DJANGO_DEBUG
+
+И выключите SQLite:
+
+```env
+USE_SQLITE=False
+```

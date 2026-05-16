@@ -6,18 +6,16 @@ interface HeroSectionProps {
 export function HeroSection({ query, onQueryChange }: HeroSectionProps) {
     return (
         <section className="relative flex min-h-[88vh] items-center overflow-hidden">
-            <div
-                className="absolute inset-0 bg-cover bg-center"
-                style={{
-                    backgroundImage:
-                        "linear-gradient(120deg, rgba(15,23,42,0.84), rgba(15,23,42,0.52)), url('https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=1920&q=80')"
-                }}
-            />
+            <div className="hero-mesh absolute inset-0" />
             <div className="pointer-events-none absolute -left-12 top-20 h-56 w-56 rounded-full bg-secondary/30 blur-3xl animate-glowPulse" />
             <div className="pointer-events-none absolute -right-8 bottom-12 h-64 w-64 rounded-full bg-accent/30 blur-3xl animate-float" />
+            <svg aria-hidden="true" className="pointer-events-none absolute right-6 top-12 h-40 w-64 opacity-35" viewBox="0 0 260 150" fill="none">
+                <path d="M12 118C48 90 74 82 110 92C146 102 172 90 210 70C228 60 240 56 248 58" stroke="rgba(186,230,253,0.8)" strokeWidth="2" />
+                <path d="M20 132C58 102 88 98 124 108C162 118 186 106 224 86" stroke="rgba(245,158,11,0.7)" strokeWidth="1.8" />
+            </svg>
             <div className="relative mx-auto w-full max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
                 <div className="max-w-3xl animate-fadeInUp space-y-6">
-                    <p className="inline-flex rounded-full border border-white/20 bg-white/10 px-3 py-1 text-sm text-white/90 backdrop-blur-sm">
+                    <p className="inline-flex rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs uppercase tracking-[0.2em] text-white/90 backdrop-blur-sm">
                         Интерактивный каталог кафе и ресторанов Нарына
                     </p>
                     <h1 className="text-4xl font-semibold leading-tight text-white sm:text-5xl lg:text-6xl">

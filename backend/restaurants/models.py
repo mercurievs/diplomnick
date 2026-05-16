@@ -17,6 +17,7 @@ class Restaurant(models.Model):
 	rating = models.FloatField(default=0, validators=[MinValueValidator(0), MaxValueValidator(5)])
 	total_reviews = models.PositiveIntegerField(default=0)
 	popularity = models.PositiveIntegerField(default=0)
+	view_count = models.PositiveIntegerField(default=0)
 	opening_time = models.TimeField()
 	closing_time = models.TimeField()
 	image = models.ImageField(upload_to='restaurants/', blank=True, null=True)

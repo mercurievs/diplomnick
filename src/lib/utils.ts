@@ -40,7 +40,9 @@ export function filterAndSortRestaurants(
         const matchesPrice =
             filters.priceLevel === 'all' || restaurant.priceLevel === filters.priceLevel;
 
-        return matchesQuery && matchesCuisine && matchesRating && matchesPrice;
+        const matchesOpenNow = !filters.openNow || isRestaurantOpenNow(restaurant.workingHours);
+
+        return matchesQuery && matchesCuisine && matchesRating && matchesPrice && matchesOpenNow;
     });
 
     return filtered.sort((a, b) => {
@@ -50,4 +52,29 @@ export function filterAndSortRestaurants(
 
         return b.popularity - a.popularity;
     });
+}
+
+function isRestaurantOpenNow(workingHours: string): boolean {
+    const formatter = new Intl.DateTimeFormat('ru-RU', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+        timeZone: 'Asia/Bishkek'
+    });
+    const parts = formatter.formatToParts(new Date());
+    const hours = Number(parts.find((part) => part.type === 'hour')?.value ?? '12');
+    const minutes = Number(parts.find((part) => part.type === 'minute')?.value ?? '0');
+    const currentMinutes = hours * 60 + minutes;
+
+    const [openRaw, closeRaw] = workingHours.split('—').map((part) => part.trim());
+    const [openHours, openMinutes] = openRaw.split(':').map(Number);
+    const [closeHours, closeMinutes] = closeRaw.split(':').map(Number);
+    const openTotal = openHours * 60 + openMinutes;
+    const closeTotal = closeHours * 60 + closeMinutes;
+
+    if (closeTotal >= openTotal) {
+        return currentMinutes >= openTotal && currentMinutes <= closeTotal;
+    }
+
+    return currentMinutes >= openTotal || currentMinutes <= closeTotal;
 }

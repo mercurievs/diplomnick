@@ -4,7 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import type { Icon } from 'leaflet';
+import type { DivIcon } from 'leaflet';
 import { Restaurant } from '@/types/restaurant';
 
 const MapContainer = dynamic(() => import('react-leaflet').then((mod) => mod.MapContainer), {
@@ -28,7 +28,8 @@ interface MapClientProps {
 
 export function MapClient({ restaurants, focus, zoom = 13 }: MapClientProps) {
     const center = focus ?? restaurants[0]?.coordinates ?? { lat: 41.428, lng: 75.992 };
-    const [icon, setIcon] = useState<Icon | undefined>(undefined);
+    const [leafletRef, setLeafletRef] = useState<typeof import('leaflet') | null>(null);
+    const [activeMarkerId, setActiveMarkerId] = useState<string | null>(null);
 
     useEffect(() => {
         let mounted = true;
@@ -38,16 +39,7 @@ export function MapClient({ restaurants, focus, zoom = 13 }: MapClientProps) {
             if (!mounted) {
                 return;
             }
-
-            setIcon(
-                new L.Icon({
-                    iconUrl: '/marker.svg',
-                    iconRetinaUrl: '/marker.svg',
-                    iconSize: [36, 36],
-                    iconAnchor: [18, 36],
-                    popupAnchor: [0, -30]
-                })
-            );
+            setLeafletRef(L);
         }
 
         loadIcon();
@@ -56,6 +48,24 @@ export function MapClient({ restaurants, focus, zoom = 13 }: MapClientProps) {
             mounted = false;
         };
     }, []);
+
+    function getMarkerIcon(restaurant: Restaurant, isActive: boolean): DivIcon | undefined {
+        if (!leafletRef) {
+            return undefined;
+        }
+
+        const toneClass =
+            restaurant.rating >= 4.7 ? 'map-marker-top' : restaurant.rating >= 4.2 ? 'map-marker-mid' : 'map-marker-low';
+        const activeClass = isActive ? 'map-marker-active' : '';
+
+        return leafletRef.divIcon({
+            className: 'map-marker-wrapper',
+            html: `<div class="map-marker ${toneClass} ${activeClass}"></div>`,
+            iconSize: [36, 45],
+            iconAnchor: [18, 38],
+            popupAnchor: [0, -30],
+        });
+    }
 
     return (
         <MapContainer
@@ -73,7 +83,11 @@ export function MapClient({ restaurants, focus, zoom = 13 }: MapClientProps) {
                 <Marker
                     key={restaurant.id}
                     position={[restaurant.coordinates.lat, restaurant.coordinates.lng]}
-                    {...(icon ? { icon } : {})}
+                    {...(leafletRef ? { icon: getMarkerIcon(restaurant, activeMarkerId === restaurant.id) } : {})}
+                    eventHandlers={{
+                        click: () => setActiveMarkerId(restaurant.id),
+                        popupclose: () => setActiveMarkerId((prev) => (prev === restaurant.id ? null : prev)),
+                    }}
                 >
                     <Popup>
                         <div className="space-y-1">

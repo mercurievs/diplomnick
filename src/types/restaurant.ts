@@ -30,12 +30,16 @@ export interface Restaurant {
         lat: number;
         lng: number;
     };
+    distanceKm?: number;
     reviews: Review[];
 }
 
 export interface RestaurantFilters {
     cuisine: string;
     minRating: number;
-    sortBy: 'popularity' | 'rating';
+    sortBy: 'popularity' | 'rating' | 'distance';
     priceLevel: 'all' | PriceLevel;
+    openNow: boolean;
+    nearbyOnly: boolean;
+    maxDistanceKm: number;
 }
